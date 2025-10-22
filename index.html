@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Controle de Horas</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080a;
+  --card:#0f1720;
+  --blue:#0ea5ff;
+  --blue-dark:#0284c7;
+  --muted:#9fbfe8;
+  --text:#e6f6ff;
+  --accent:#00ffd5;
+  --danger:#ef4444;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; padding:18px;
+  font-family: 'Roboto', sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:flex; justify-content:center;
+  min-height:100vh;
+}
+
+.card{
+  width:100%; max-width:680px;
+  background:#0f1720cc;
+  border:1px solid rgba(255,255,255,0.05);
+  border-radius:16px;
+  padding:18px;
+  box-shadow:0 10px 30px rgba(2,6,23,0.6);
+  transition: all 0.3s ease;
+}
+
+header{
+  display:flex; justify-content:center; margin-bottom:12px;
+}
+h1{
+  font-family:'Poppins',sans-serif;
+  color:var(--blue);
+  margin:0; font-size:22px; font-weight:800;
+}
+
+.controls{
+  display:flex; gap:12px; flex-wrap:wrap;
+}
+
+.field{
+  display:flex; flex-direction:column; gap:6px; flex:1 1 180px;
+}
+
+label{ font-size:14px; color:var(--muted); }
+
+input, select{
+  background:#08121a;
+  color:var(--text);
+  border:1px solid rgba(255,255,255,0.07);
+  padding:12px 12px 12px 36px;
+  border-radius:10px;
+  font-size:16px;
+  width:100%;
+  transition: all 0.3s ease;
+}
+
+input:focus, select:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 8px var(--blue);
+  outline:none;
+}
+
+/* ícone de calendário */
+input[type="date"]{
+  max-width:150px;
+  background-image: url("data:image/svg+xml,%3Csvg fill='white' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z'/%3E%3C/svg%3E");
+  background-size:20px 20px;
+  background-repeat:no-repeat;
+  background-position:8px center;
+  padding-left:36px;
+}
+
+/* hover nas linhas da tabela */
+table tr:hover{ background:rgba(14,165,255,0.08); }
+
+.actions{
+  margin-top:12px;
+}
+
+button.primary{
+  width:100%;
+  background: linear-gradient(90deg,var(--blue),var(--blue-dark));
+  border:none; color:#001218;
+  padding:14px; font-size:17px;
+  border-radius:10px; cursor:pointer;
+  font-weight:800;
+  box-shadow:0 6px 18px rgba(2,20,50,0.6);
+  transition: all 0.3s ease;
+}
+button.primary:hover{
+  box-shadow:0 0 15px var(--blue);
+  transform:scale(1.03);
+}
+
+.status{
+  margin-top:12px; padding:10px; border-radius:8px; display:none;
+  font-weight:600; text-align:center;
+}
+.status.ok{ background:#052e12; color:#88f2a4; }
+.status.err{ background:#2b0f0f; color:#ffb3b3; }
+
+table{ width:100%; border-collapse:collapse; margin-top:14px; font-size:15px; }
+th, td{ padding:10px; border-bottom:1px solid rgba(255,255,255,0.05); }
+th{
+  background:linear-gradient(90deg,var(--blue),var(--blue-dark));
+  color:#001218; font-weight:800; font-family:'Poppins';
+}
+
+#total{
+  text-align:right; margin-top:10px;
+  font-weight:700; color:var(--accent);
+  font-family:'Poppins';
+}
+
+.excluir{
+  background:var(--danger); color:#fff; border:none;
+  padding:8px 10px; border-radius:6px; cursor:pointer;
+  transition: all 0.2s ease;
+}
+.excluir:hover{ transform:scale(1.05); }
+
+@media (max-width:600px){
+  .card{ padding:14px; }
+  h1{ font-size:20px }
+  th,td{ font-size:13px; padding:8px }
+  input[type="date"]{ max-width:130px; }
+}
+</style>
+</head>
+<body>
+<main class="card">
+
+<header>
+  <h1>Controle de Horas</h1>
+</header>
+
+<section class="controls">
+  <div class="field">
+    <label>Data</label>
+    <input id="data" type="date">
+  </div>
+
+  <div class="field">
+    <label>Horas</label>
+    <input id="horas" type="number" step="0.5" min="0" placeholder="Ex: 6.5">
+  </div>
+</section>
+
+<div class="actions">
+  <button id="registrar" class="primary" disabled>Registrar Dia</button>
+</div>
+
+<div id="status" class="status"></div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;">
+  <div>
+    <label>Mês</label>
+    <select id="mesFiltro"></select>
+    <select id="anoFiltro"></select>
+  </div>
+  <div id="total">Total: R$ 0,00</div>
+</div>
+
+<table>
+  <thead><tr><th>Data</th><th>Horas</th><th>Valor</th><th>Ação</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+</main>
+
+<script>
+(() => {
+  const STORAGE_KEY = "registrosHoras_final";
+  const VALOR_HORA = 7.50;
+
+  const dataEl = document.getElementById("data");
+  const horasEl = document.getElementById("horas");
+  const btnRegistrar = document.getElementById("registrar");
+  const statusEl = document.getElementById("status");
+  const mesFiltro = document.getElementById("mesFiltro");
+  const anoFiltro = document.getElementById("anoFiltro");
+  const tabelaBody = document.querySelector("tbody");
+  const totalEl = document.getElementById("total");
+
+  const meses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  const hoje = new Date();
+  const anoAtual = hoje.getFullYear();
+
+  for(let i=0;i<12;i++){
+    const o = document.createElement("option");
+    o.value = i+1; o.textContent = meses[i];
+    if(i === hoje.getMonth()) o.selected = true;
+    mesFiltro.appendChild(o);
+  }
+
+  for(let y = anoAtual - 5; y <= anoAtual + 5; y++){
+    const o = document.createElement("option");
+    o.value = y; o.textContent = y;
+    if(y === anoAtual) o.selected = true;
+    anoFiltro.appendChild(o);
+  }
+
+  dataEl.valueAsDate = hoje;
+
+  function ler(){ return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+  function salvar(a){ localStorage.setItem(STORAGE_KEY, JSON.stringify(a)); }
+
+  function mostrar(msg, ok){
+    statusEl.textContent = msg;
+    statusEl.className = "status " + (ok ? "ok" : "err");
+    statusEl.style.display = "block";
+    setTimeout(()=>statusEl.style.display="none",2000);
+  }
+
+  function validar(){
+    btnRegistrar.disabled = !(dataEl.value && horasEl.value > 0);
+  }
+  dataEl.oninput = validar;
+  horasEl.oninput = validar;
+
+  function isoToDisplay(iso){
+    const [y,m,d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  btnRegistrar.onclick = () => {
+    const iso = dataEl.value;
+    const horas = parseFloat(horasEl.value);
+    if(!iso || horas <= 0) return;
+
+    const registros = ler();
+    registros.push({
+      id: Date.now(),
+      isoDate: iso,
+      display: isoToDisplay(iso),
+      horas,
+      valorDia: horas * VALOR_HORA
+    });
+
+    salvar(registros);
+    horasEl.value = "";
+    validar();
+    mostrar("Registrado ✅", true);
+    atualizarTabela();
+  };
+
+  function atualizarTabela(){
+    const registros = ler();
+    const mes = +mesFiltro.value;
+    const ano = +anoFiltro.value;
+    tabelaBody.innerHTML = "";
+    let total = 0;
+
+    registros
+      .sort((a,b)=>a.isoDate.localeCompare(b.isoDate))
+      .forEach(rec=>{
+        const [y,m] = rec.isoDate.split("-").map(Number);
+        if(m===mes && y===ano){
+          total += rec.valorDia;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${rec.display}</td>
+            <td>${rec.horas}</td>
+            <td>R$ ${rec.valorDia.toFixed(2)}</td>
+            <td><button class="excluir" data-id="${rec.id}">Del</button></td>
+          `;
+          tabelaBody.appendChild(tr);
+        }
+      });
+
+    totalEl.textContent = `Total: R$ ${total.toFixed(2)}`;
+
+    tabelaBody.querySelectorAll(".excluir").forEach(btn=>{
+      btn.onclick = () => {
+        const id = +btn.dataset.id;
+        const arr = ler().filter(r=>r.id!==id);
+        salvar(arr);
+        atualizarTabela();
+      };
+    });
+  }
+
+  mesFiltro.onchange = atualizarTabela;
+  anoFiltro.onchange = atualizarTabela;
+
+  atualizarTabela();
+})();
+</script>
+
+</body>
+</html>
